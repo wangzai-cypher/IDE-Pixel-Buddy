@@ -1,0 +1,9 @@
+target/
+*.jar
+*.war
+*.kotlin_module
+.idea/
+*.iml
+**/settings.xml
+.DS_Store
+Thumbs.db
