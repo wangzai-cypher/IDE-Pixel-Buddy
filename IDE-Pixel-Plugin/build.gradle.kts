@@ -7,6 +7,7 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     implementation(project(":IDE-Pixel-Common"))
+    implementation(project(":IDE-Pixel-Assets"))
     intellijPlatform { intellijIdea("2026.3") }
 }
 

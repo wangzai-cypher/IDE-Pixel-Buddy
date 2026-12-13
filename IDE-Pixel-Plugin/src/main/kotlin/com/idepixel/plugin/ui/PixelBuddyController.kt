@@ -2,7 +2,6 @@ package com.idepixel.plugin.ui
 
 import com.idepixel.common.animation.AnimationClip
 import com.idepixel.common.animation.AnimationFrame
-import com.idepixel.common.animation.AssetLoader
 import com.idepixel.common.animation.BuiltInAnimations
 import com.idepixel.plugin.settings.PixelBuddySettings
 import java.nio.file.Path
@@ -27,12 +26,18 @@ class PixelBuddyController(
         if (settings.isPlaying) play()
     }
 
-    fun restoreAsset(loaded: AnimationClip, path: Path) {
-        setAsset(loaded, path)
+    fun restoreAsset(loaded: AnimationClip) {
+        showClip(loaded)
+    }
+
+    fun restoreImportedAnimation(loaded: AnimationClip) {
+        showClip(loaded)
     }
 
     fun clearInvalidAsset() {
         settings.selectedAssetPath = null
+        settings.selectedAssetPaths.clear()
+        settings.selectedAssetMode = PixelBuddySettings.ASSET_MODE_SINGLE
         onStatus("素材路径无效，已继续使用内置动画")
     }
 
@@ -52,22 +57,38 @@ class PixelBuddyController(
         builtInIndex = (builtInIndex + 1) % builtIns.size
         clip = builtIns[builtInIndex]
         settings.selectedAssetPath = null
+        settings.selectedAssetPaths.clear()
+        settings.selectedAssetMode = PixelBuddySettings.ASSET_MODE_SINGLE
         frameIndex = 0
         showFrame()
         onStatus(clip.name)
     }
 
-    fun selectAsset(path: Path) {
-        val loaded = AssetLoader.load(path)
-        setAsset(loaded, path)
+    fun setAsset(loaded: AnimationClip, path: Path) {
+        settings.selectedAssetMode = PixelBuddySettings.ASSET_MODE_SINGLE
+        settings.selectedAssetPath = path.toAbsolutePath().toString()
+        settings.selectedAssetPaths.clear()
+        showClip(loaded)
+        onStatus("已载入 ${path.fileName}")
     }
 
-    fun setAsset(loaded: AnimationClip, path: Path) {
-        clip = loaded
-        frameIndex = 0
+    fun setPngSequence(loaded: AnimationClip, paths: List<Path>) {
+        settings.selectedAssetMode = PixelBuddySettings.ASSET_MODE_SEQUENCE
+        settings.selectedAssetPath = null
+        settings.selectedAssetPaths = paths.map { it.toAbsolutePath().toString() }.toMutableList()
+        showClip(loaded)
+        onStatus("已载入 PNG 帧序列（${paths.size} 帧）")
+    }
+
+    fun setSpriteSheet(loaded: AnimationClip, path: Path, columns: Int, rows: Int, frameDelayMillis: Int) {
+        settings.selectedAssetMode = PixelBuddySettings.ASSET_MODE_SPRITE_SHEET
         settings.selectedAssetPath = path.toAbsolutePath().toString()
-        showFrame()
-        onStatus("已载入 ${path.fileName}")
+        settings.selectedAssetPaths.clear()
+        settings.spriteSheetColumns = columns
+        settings.spriteSheetRows = rows
+        settings.spriteSheetFrameDelayMillis = frameDelayMillis
+        showClip(loaded)
+        onStatus("已载入 PNG 精灵图（${loaded.frames.size} 帧）")
     }
 
     fun setSpeed(multiplier: Double) {
@@ -90,6 +111,12 @@ class PixelBuddyController(
 
     private fun advance() {
         frameIndex = (frameIndex + 1) % clip.frames.size
+        showFrame()
+    }
+
+    private fun showClip(loaded: AnimationClip) {
+        clip = loaded
+        frameIndex = 0
         showFrame()
     }
 

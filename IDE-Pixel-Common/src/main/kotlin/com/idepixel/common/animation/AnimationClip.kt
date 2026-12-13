@@ -21,5 +21,3 @@ data class AnimationClip(val name: String, val frames: List<AnimationFrame>) {
         require(frames.isNotEmpty()) { "Animation must contain at least one frame" }
     }
 }
-
-class AssetLoadException(message: String, cause: Throwable? = null) : Exception(message, cause)

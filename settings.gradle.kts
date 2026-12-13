@@ -5,7 +5,7 @@ plugins {
 }
 
 rootProject.name = "IDE-Pixel-Buddy"
-include(":IDE-Pixel-Common", ":IDE-Pixel-Plugin")
+include(":IDE-Pixel-Common", ":IDE-Pixel-Assets", ":IDE-Pixel-Plugin")
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)

@@ -1,9 +1,10 @@
 # IDE Pixel Buddy
 
-IntelliJ IDEA 中的像素动画伙伴插件。工程由两个 Gradle 子模块组成：
+IntelliJ IDEA 中的像素动画伙伴插件。工程由三个 Gradle 子模块组成：
 
-- `IDE-Pixel-Common`：与 IDE 解耦的动画帧模型、PNG/GIF 读取和内置动画。
-- `IDE-Pixel-Plugin`：IDEA 插件注册、ToolWindow、动画控制和用户设置。
+- `IDE-Pixel-Common`：与 IDE 解耦的动画帧模型和内置动画。
+- `IDE-Pixel-Assets`：PNG/GIF 解码、PNG 帧序列排序和精灵图切片；依赖 Common。
+- `IDE-Pixel-Plugin`：IDEA 插件注册、素材导入界面、ToolWindow、动画控制和用户设置。
 
 ## 环境与构建
 
@@ -28,7 +29,8 @@ IntelliJ IDEA 中的像素动画伙伴插件。工程由两个 Gradle 子模块�
 ## 当前功能
 
 - 播放/暂停和切换内置动画。
-- 选择 PNG 静态图片或 GIF 动画作为伙伴素材。
+- 导入单张 PNG/GIF、多张 PNG 帧序列（按文件名自然排序）或指定行列的 PNG 精灵图。
+- PNG 帧序列和精灵图配置会保存在 IDE 设置中并在重启后恢复。
 - 在设置对话框调整动画速度、画布背景颜色和透明度；设置保存在 IDE 配置中。
 - 背景颜色和透明度可恢复默认值；画布尺寸保持默认。
 - 素材大小限制 20 MB，最大尺寸 1024×1024，最多 240 帧。
