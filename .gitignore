@@ -1,4 +1,10 @@
 target/
+build/
+.gradle/
+.kotlin/
+.intellijPlatform/
+out/
+gradle-9.2.1/
 *.jar
 *.war
 *.kotlin_module

@@ -1,0 +1,10 @@
+<idea-plugin>
+    <id>com.idepixel.buddy</id>
+    <name>IDE Pixel Buddy</name>
+    <vendor>IDE Pixel Buddy</vendor>
+    <description>A small pixel animation buddy inside IntelliJ IDEA.</description>
+    <depends>com.intellij.modules.platform</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Pixel Buddy" anchor="right" factoryClass="com.idepixel.plugin.ui.PixelBuddyToolWindowFactory"/>
+    </extensions>
+</idea-plugin>
