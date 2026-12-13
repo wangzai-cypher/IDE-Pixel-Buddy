@@ -21,6 +21,7 @@ class PixelBuddyController(
     private val timer = Timer(clip.frames.first().delayMillis) { advance() }
 
     init {
+        canvas.setBackgroundArgb(settings.backgroundArgb)
         canvas.setFrame(clip.frames.first())
         setSpeed(settings.speedMultiplier)
         if (settings.isPlaying) play()
@@ -73,6 +74,11 @@ class PixelBuddyController(
         settings.speedMultiplier = if (multiplier.isFinite()) multiplier.coerceIn(PixelBuddySettings.MIN_SPEED, PixelBuddySettings.MAX_SPEED) else PixelBuddySettings.DEFAULT_SPEED
         timer.initialDelay = (clip.frames[frameIndex].delayMillis / settings.speedMultiplier).toInt().coerceAtLeast(20)
         timer.delay = timer.initialDelay
+    }
+
+    fun setBackgroundArgb(argb: Int) {
+        settings.backgroundArgb = argb
+        canvas.setBackgroundArgb(argb)
     }
 
     fun dispose() = timer.stop()

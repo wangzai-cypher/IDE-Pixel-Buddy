@@ -8,8 +8,11 @@ import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
 import com.idepixel.common.animation.AssetLoader
+import com.idepixel.plugin.settings.PixelBuddySettings
 import com.idepixel.plugin.settings.PixelBuddySettingsService
 import java.awt.BorderLayout
+import java.awt.Color
+import java.awt.FlowLayout
 import java.nio.file.Path
 import javax.swing.JButton
 import javax.swing.JLabel
@@ -34,7 +37,7 @@ class PixelBuddyPanel(private val project: Project) : JPanel(BorderLayout()), Di
         })
         toolbar.add(JButton("切换动画").apply { addActionListener { controller.nextAnimation() } })
         toolbar.add(JButton("选择图片").apply { addActionListener { chooseAsset() } })
-        toolbar.add(JButton("速度").apply { addActionListener { showSpeedPopup() } })
+        toolbar.add(JButton("设置").apply { addActionListener { showSettingsDialog() } })
         add(toolbar, BorderLayout.NORTH)
         add(canvas, BorderLayout.CENTER)
         add(status, BorderLayout.SOUTH)
@@ -76,13 +79,67 @@ class PixelBuddyPanel(private val project: Project) : JPanel(BorderLayout()), Di
         }.queue()
     }
 
-    private fun showSpeedPopup() {
-        val slider = JSlider(25, 300, (settings.speedMultiplier * 100).toInt()).apply {
+    private fun showSettingsDialog() {
+        val speedSlider = JSlider(25, 300, (settings.speedMultiplier * 100).toInt()).apply {
             majorTickSpacing = 100
             paintTicks = true
             paintLabels = true
             addChangeListener { controller.setSpeed(value / 100.0) }
         }
-        javax.swing.JOptionPane.showMessageDialog(this, slider, "动画速度", javax.swing.JOptionPane.PLAIN_MESSAGE)
+
+        var selectedRgb = settings.backgroundArgb and 0x00FFFFFF
+        val opacitySlider = JSlider(0, 100, Color(settings.backgroundArgb, true).alpha * 100 / 255)
+        val colorButton = JButton()
+
+        fun applyBackground() {
+            val alpha = (opacitySlider.value * 255 + 50) / 100
+            val argb = (alpha shl 24) or selectedRgb
+            controller.setBackgroundArgb(argb)
+            colorButton.text = "#%06X".format(selectedRgb)
+            colorButton.background = Color(selectedRgb)
+            colorButton.isOpaque = true
+        }
+
+        colorButton.addActionListener {
+            val chosen = javax.swing.JColorChooser.showDialog(
+                this,
+                "选择背景颜色",
+                Color(selectedRgb)
+            )
+            if (chosen != null) {
+                selectedRgb = chosen.rgb and 0x00FFFFFF
+                applyBackground()
+            }
+        }
+
+        opacitySlider.addChangeListener { applyBackground() }
+
+        val resetButton = JButton("恢复背景默认值").apply {
+            addActionListener {
+                selectedRgb = PixelBuddySettings.DEFAULT_BACKGROUND_ARGB and 0x00FFFFFF
+                opacitySlider.value = 100
+                applyBackground()
+            }
+        }
+        applyBackground()
+
+        val content = JPanel().apply {
+            layout = javax.swing.BoxLayout(this, javax.swing.BoxLayout.Y_AXIS)
+            add(JPanel(FlowLayout(FlowLayout.LEFT)).apply {
+                add(JLabel("动画速度"))
+                add(speedSlider)
+            })
+            add(JPanel(FlowLayout(FlowLayout.LEFT)).apply {
+                add(JLabel("背景颜色"))
+                add(colorButton)
+            })
+            add(JPanel(FlowLayout(FlowLayout.LEFT)).apply {
+                add(JLabel("背景透明度"))
+                add(opacitySlider)
+                add(JLabel("%"))
+            })
+            add(JPanel(FlowLayout(FlowLayout.RIGHT)).apply { add(resetButton) })
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, content, "Pixel Buddy 设置", javax.swing.JOptionPane.PLAIN_MESSAGE)
     }
 }
